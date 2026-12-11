@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { getPosts } from './api'
 
+// api-table.jsx example component that fetches data from an API and displays it in a table
 const ApiTable = () => {
     const [data, setData] = useState([])
     const [loading, setLoading] = useState(true)
