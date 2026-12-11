@@ -1,7 +1,7 @@
 // Base URL API Express. Default "/express" sama dengan path di production
 // (nginx: /express/ -> Express). Saat development, Vite mem-proxy path ini
 // ke http://localhost:3000 (lihat vite.config.js).
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '/express').replace(/\/$/, '')
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/express').replace(/\/$/, '')
 
 async function request(path, options = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, {

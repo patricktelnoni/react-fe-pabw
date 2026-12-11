@@ -3,6 +3,8 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Frontend disajikan di https://backtest-platform.cloud/react-fe/
+  base: '/react-fe/',
   devtools: {
     // Remove this `apply` property to enable devtools for build as well
     apply: 'serve',
