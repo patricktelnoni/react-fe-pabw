@@ -1,0 +1,88 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Jangan jalankan dua deploy bersamaan
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    name: Lint & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        env:
+          # Opsional: Settings → Secrets and variables → Actions → Variables.
+          # Kosong = pakai default "/express" (satu domain dengan API).
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+        run: npm run build
+
+      - name: Simpan hasil build
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 7
+
+  deploy:
+    name: Deploy ke VPS
+    needs: ci
+    # Deploy hanya saat push ke main, bukan saat pull request
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      RELEASE: ${{ github.sha }}
+    steps:
+      - name: Ambil hasil build
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Upload ke VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          source: dist/*
+          target: ${{ secrets.FRONTEND_DIR }}/releases/${{ env.RELEASE }}
+          strip_components: 1
+
+      - name: Aktifkan release baru
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          envs: RELEASE
+          script: |
+            set -e
+            cd ${{ secrets.FRONTEND_DIR }}
+            test -f "releases/$RELEASE/index.html"
+            # Ganti symlink secara atomik: nginx langsung melayani versi baru
+            ln -sfn "releases/$RELEASE" current.tmp
+            mv -Tf current.tmp current
+            # Simpan 5 release terakhir untuk rollback
+            ls -1dt releases/*/ | tail -n +6 | xargs -r rm -rf
