@@ -10,14 +10,14 @@ Frontend disajikan nginx di `https://backtest-engine.cloud/react-fe/`
 ## 1. Siapkan folder di VPS
 
 ```bash
-sudo mkdir -p /var/www/frontend/releases
-sudo chown -R deploy:deploy /var/www/frontend
+sudo mkdir -p /opt/react-fe/releases
+sudo chown -R deploy:deploy /opt/react-fe
 ```
 
 Struktur setelah deploy:
 
 ```
-/var/www/frontend/
+/opt/react-fe/
 ├── current -> releases/<commit-sha>   # yang dilayani nginx
 └── releases/                          # 5 release terakhir
 ```
@@ -43,7 +43,7 @@ SSH key boleh sama dengan yang dipakai project Express.
 | `VPS_USER`     | `deploy`                                   |
 | `VPS_SSH_KEY`  | private key (mis. `~/.ssh/gh_actions`)     |
 | `VPS_PORT`     | `22` (opsional)                            |
-| `FRONTEND_DIR` | `/var/www/frontend`                        |
+| `FRONTEND_DIR` | `/opt/react-fe`                        |
 
 Opsional, di tab **Variables**: `VITE_API_BASE_URL` jika API tidak berada di
 `/express` pada domain yang sama.
@@ -51,7 +51,7 @@ Opsional, di tab **Variables**: `VITE_API_BASE_URL` jika API tidak berada di
 ## Rollback
 
 ```bash
-cd /var/www/frontend
+cd /opt/react-fe
 ls -1t releases/                       # lihat release yang tersedia
 ln -sfn releases/<sha-lama> current
 ```
