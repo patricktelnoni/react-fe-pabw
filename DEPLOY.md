@@ -3,9 +3,9 @@
 Setiap push ke `main` → GitHub Actions menjalankan lint & build, lalu meng-upload
 `dist/` ke VPS dan mengaktifkannya. Pull request hanya menjalankan lint & build.
 
-Frontend disajikan nginx di `https://backtest-ending.cloud/react-fe/`
+Frontend disajikan nginx di `https://backtest-engine.cloud/react-fe/`
 (`base: '/react-fe/'` di `vite.config.js`), API Express tetap di
-`https://backtest-ending.cloud/express/`.
+`https://backtest-engine.cloud/express/`.
 
 ## 1. Siapkan folder di VPS
 
@@ -25,7 +25,7 @@ Struktur setelah deploy:
 ## 2. Konfigurasi nginx
 
 Ikuti [deploy/nginx.conf](deploy/nginx.conf): tambahkan isi file tersebut ke blok
-`server` di konfigurasi `backtest-ending.cloud` (di samping `location /express/`),
+`server` di konfigurasi `backtest-engine.cloud` (di samping `location /express/`),
 lalu:
 
 ```bash
